@@ -50,7 +50,7 @@ test('the home page has canonical, Open Graph and FAQPage markup', async ({ page
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /^Общий сайт независимых репетиторов/,
+    /^Общий сайт самозанятых репетиторов/,
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',

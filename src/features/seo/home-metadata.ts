@@ -3,14 +3,15 @@ import { badgeNames, heroBadgeTitle, subjectsAndGrades } from '@/features/home/h
 
 import { homeDescription, homeTitle } from './texts';
 
-/** `tutors` – неушедшие, по порядку `order` (как в бейдже). */
+/** `tutors` – неушедшие, по порядку `order` (как в бейдже); `tagline` – подпись подвала. */
 export function homeMetadata(
+  tagline: string,
   subjects: readonly Subject[],
   tutors: readonly Pick<Tutor, 'name'>[],
 ): { title: string; description: string } {
   return {
     title: homeTitle(heroBadgeTitle(subjects, tutors.length)),
-    description: homeDescription(subjectsAndGrades(subjects), badgeNames(tutors)),
+    description: homeDescription(tagline, subjectsAndGrades(subjects), badgeNames(tutors)),
   };
 }
 
