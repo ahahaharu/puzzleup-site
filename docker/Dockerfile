@@ -5,7 +5,7 @@
 #   docker build -f docker/Dockerfile .
 # Контексту нужен `.git`: из истории sitemap берёт `lastmod` (ADR-055).
 
-# Та же версия, что в .nvmrc. Обновление – вместе с .nvmrc.
+# Мажорная версия – та же, что в .nvmrc; патч закреплён, чтобы образ собирался одинаково.
 ARG NODE_VERSION=26.13.1
 
 FROM node:${NODE_VERSION}-slim AS base
