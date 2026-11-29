@@ -16,10 +16,11 @@ describe('content/', () => {
     expect(validateContent(raw, { photoExists, screenshotExists }).issues).toEqual([]);
   });
 
-  it('fails the strict check only on placeholders left for the release', () => {
-    const { issues } = validateContent(raw, { strict: true, photoExists, screenshotExists });
-    expect(issues.length).toBeGreaterThan(0);
-    expect(issues.filter((issue) => !issue.message.startsWith('placeholder '))).toEqual([]);
+  // С релиза 0.1.0 заглушек нет: новая заглушка в контенте не должна попасть на production.
+  it('passes the strict check', () => {
+    expect(validateContent(raw, { strict: true, photoExists, screenshotExists }).issues).toEqual(
+      [],
+    );
   });
 
   // Content Collections молча выбрасывает файл с битым YAML – репетитор не должен пропасть.
