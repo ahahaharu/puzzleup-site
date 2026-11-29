@@ -1,0 +1,118 @@
+# Сервер: production и staging на одном VPS (ADR-014, docs/architecture.md, раздел 1).
+# Лежит в /opt/puzzleup вместе с deploy.sh, caddy/ и postgres/ – их копирует deploy.yml.
+# Подготовка сервера и файлы env/*.env – docs/ops.md. Теги образов окружений – в .env рядом
+# (PRODUCTION_TAG, STAGING_TAG), их пишет deploy.sh.
+name: puzzleup
+
+# Логи в stdout, ротация Docker (docs/architecture.md, раздел 9).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-node: &node
+  restart: unless-stopped
+  logging: *logging
+  # Сигналы доходят до node, завершённые дочерние процессы не копятся.
+  init: true
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+# Сайт: Caddy и deploy.sh ждут ответа `/api/health`. В образе нет curl – запрос делает node.
+x-app-healthcheck: &app-healthcheck
+  test:
+    - CMD
+    - node
+    - -e
+    - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  interval: 10s
+  timeout: 5s
+  start_period: 30s
+  retries: 3
+
+# Обработчик задания outbox живёт до 30 с: по SIGTERM текущее задание дорабатывает.
+x-worker: &worker
+  command: [node, worker.js]
+  stop_grace_period: 40s
+
+services:
+  app:
+    <<: *node
+    # Пока окружение не деплоилось, тега нет: compose всё равно разбирает весь файл.
+    image: ghcr.io/ahahaharu/puzzleup:${PRODUCTION_TAG:-not-deployed}
+    env_file: env/production.env
+    healthcheck: *app-healthcheck
+
+  worker:
+    <<: [*node, *worker]
+    image: ghcr.io/ahahaharu/puzzleup:${PRODUCTION_TAG:-not-deployed}
+    env_file: env/production.env
+
+  app-staging:
+    <<: *node
+    image: ghcr.io/ahahaharu/puzzleup:${STAGING_TAG:-not-deployed}
+    env_file: env/staging.env
+    healthcheck: *app-healthcheck
+
+  worker-staging:
+    <<: [*node, *worker]
+    image: ghcr.io/ahahaharu/puzzleup:${STAGING_TAG:-not-deployed}
+    env_file: env/staging.env
+
+  # Базы `puzzleup`, `puzzleup_staging` и `umami` со своими ролями создаёт postgres/init.sh при
+  # первом запуске тома. Наружу порт не открыт: подключаются только контейнеры.
+  postgres:
+    # Та же мажорная версия, что в compose.dev.yml и тестах.
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    logging: *logging
+    env_file: env/postgres.env
+    volumes:
+      # Именованный том: бэкап можно добавить без миграции данных (docs/architecture.md, раздел 9).
+      - postgres:/var/lib/postgresql
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.0
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    env_file: env/umami.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, curl -fsS http://localhost:3000/api/heartbeat || exit 1]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  # Единственный сервис с открытыми портами: Docker открывает их в обход UFW (docs/ops.md).
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    logging: *logging
+    env_file: env/caddy.env
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      # Каталог, а не файл: deploy.yml заменяет Caddyfile новым файлом, а смонтированный
+      # отдельный файл остался бы старым.
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:

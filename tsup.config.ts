@@ -1,10 +1,16 @@
 import { defineConfig } from 'tsup';
 
-// Сборка воркера в один файл `dist/worker.js` (docs/architecture.md, раздел 9): в образе рядом
-// со standalone-выводом Next, у которого нет полного node_modules, поэтому зависимости
-// вшиваются в бандл.
+// Сборка воркера и служебных команд в `dist/` (docs/architecture.md, раздел 9): в образе они
+// лежат рядом со standalone-выводом Next, у которого нет полного node_modules, pnpm и tsx,
+// поэтому зависимости и контент вшиваются в каждый бандл. На сервере – `node <имя>.js`.
 export default defineConfig({
-  entry: { worker: 'worker/index.ts' },
+  entry: {
+    worker: 'worker/index.ts',
+    migrate: 'scripts/migrate.ts',
+    revalidate: 'scripts/cache-revalidate.ts',
+    'set-webhook': 'scripts/bot-set-webhook.ts',
+    'sheets-setup': 'scripts/sheets-setup.ts',
+  },
   outDir: 'dist',
   format: 'esm',
   platform: 'node',

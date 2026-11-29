@@ -1,6 +1,6 @@
 # Архитектура PuzzleUp
 
-Состояние на 12 ноября 2026. Почему выбрано именно так – в `docs/decisions.md`.
+Состояние на 29 ноября 2026. Почему выбрано именно так – в `docs/decisions.md`.
 
 ## 1. Обзор
 
@@ -92,11 +92,11 @@
 ├─ worker/index.ts             запускает outbox-цикл и планировщик
 ├─ tests/e2e/                 сценарии Playwright
 ├─ tests/setup/               настройки Vitest, Testcontainers – db-global.ts, db.ts
-├─ docker/Dockerfile, compose.dev.yml, compose.prod.yml, Caddyfile
+├─ docker/                    Dockerfile, compose.dev.yml, compose.prod.yml, caddy/Caddyfile, postgres/init.sh, deploy.sh, smoke.sh
 ├─ .github/workflows/ci.yml, deploy.yml
 ├─ content-collections.ts     только чтение и компиляция MDX
 ├─ scripts/content-check.ts   `pnpm content:check [--strict]`
-├─ scripts/db-migrate.ts      `pnpm db:migrate`
+├─ scripts/db-migrate.ts      `pnpm db:migrate`: собирает контент и запускает scripts/migrate.ts (в образе – `node migrate.js`)
 ├─ drizzle.config.ts
 └─ CLAUDE.md
 ```
@@ -213,13 +213,15 @@ INTERNAL_API_SECRET=             # для post-deploy ревалидации
 
 ## 9. Сборка, деплой, инфраструктура
 
-- **Dockerfile** многоступенчатый: `deps` → `build` (`pnpm build` – он сначала запускает `content:check`, ADR-033, – и сборка воркера через `tsup`) → `runner` (`node:26-slim`, непривилегированный пользователь, standalone-вывод + `dist/worker.js` – один ESM-файл со всеми зависимостями, `tsup.config.ts`). Один образ, две команды запуска: `node server.js` и `node worker.js`. Сборке нужна история git (`fetch-depth: 0` и `.git` в контексте Docker): из неё `sitemap.xml` берёт `lastmod` (ADR-055); без git `lastmod` не выводится, а в неполном клоне у всех страниц была бы дата последнего коммита.
-- **CI** (`ci.yml`, на каждый PR в `develop`/`main` и push в них): install → format:check → lint → typecheck → `content:check` → unit → integration (Testcontainers) → build → e2e (Playwright против собранного приложения + Postgres service) → Lighthouse CI для `/` и `/tutors/andrei`. Параллельно – gitleaks по всей истории и `pnpm audit` (не блокирует). Шаги добавляются в фичах, где появляется то, что они проверяют; job `checks` и `build-e2e` обязательны для слияния в `develop` и `main`. Actions закреплены по SHA (ADR-022), сборка – отдельный шаг перед Playwright (ADR-024).
+- **Dockerfile** (`docker/Dockerfile`) многоступенчатый: `deps` → `build` (`pnpm build` – он сначала запускает `content:check`, ADR-033, – и сборка воркера через `tsup`) → `runner` (`node:26-slim`, непривилегированный пользователь `node`, standalone-вывод + бандлы `dist/*.js` – ESM-файлы со всеми зависимостями и контентом, `tsup.config.ts`). Один образ, две команды запуска: `node server.js` и `node worker.js`. В runner нет pnpm и tsx, поэтому служебные команды тоже собраны в бандлы: `node migrate.js`, `revalidate.js`, `set-webhook.js`, `sheets-setup.js` – запускаются на сервере, где уже лежат секреты окружения (ADR-073). Сборке нужна история git (`fetch-depth: 0` и `.git` в контексте Docker): из неё `sitemap.xml` берёт `lastmod` (ADR-055); без git `lastmod` не выводится, а в неполном клоне у всех страниц была бы дата последнего коммита.
+- **CI** (`ci.yml`, на каждый PR в `develop`/`main` и push в них): install → format:check → lint → typecheck → `content:check` → unit → integration (Testcontainers) → build → e2e (Playwright против собранного приложения + Postgres service) → Lighthouse CI для `/` и `/tutors/andrei`. Параллельно – gitleaks по всей истории и `pnpm audit` (не блокирует). Шаги добавляются в фичах, где появляется то, что они проверяют; на PR job `docker` собирает образ и проверяет его в контейнерах (`docker/smoke.sh`: миграции, страницы, оптимизация фото, ревалидация, воркер); job `checks` и `build-e2e` обязательны для слияния в `develop` и `main`. Actions закреплены по SHA (ADR-022), сборка – отдельный шаг перед Playwright (ADR-024).
 - **Deploy** (`deploy.yml`):
   - push в `develop` – образ `ghcr.io/<owner>/puzzleup:develop-<sha>` → staging;
   - тег `v*` на `main` – образ `:vX.Y.Z` → production.
-  - На сервере по SSH: `docker compose pull` → `run --rm app pnpm db:migrate` → `up -d` → проверка `/api/health` → post-deploy ревалидация (`pnpm cache:revalidate`, ADR-053).
-- **Caddy**: HTTPS (Let's Encrypt), сжатие, заголовки безопасности (HSTS, Referrer-Policy, Permissions-Policy; CSP ставит само приложение, ADR-056), basic auth и `X-Robots-Tag: noindex` на staging, проксирование `X-Forwarded-For`.
+  - Образ публикуется в GHCR, файлы сервера (`compose.prod.yml`, `deploy.sh`, `caddy/`, `postgres/`) копируются в `/opt/puzzleup`, затем по SSH `deploy.sh <окружение> <тег>`: `docker compose pull` → `run --rm app node migrate.js` → `up -d --wait` (ждёт `/api/health`) → Umami и Caddy (перечитывает Caddyfile) → post-deploy ревалидация (`node revalidate.js`, ADR-053) → проверка `/api/health` снаружи по HTTPS. Второе окружение не перезапускается. Тег production должен быть на `main`.
+  - `/api/health` – проверка живости без базы: `200 {"status":"ok"}`, `no-store`. Упавшая база не снимает статические страницы с балансировки, её проверяет шаг миграций.
+  - Подготовка VPS, файлы `env/*.env`, секреты GitHub, откат – `docs/ops.md`.
+- **Caddy** (`docker/caddy/Caddyfile`): HTTPS (Let's Encrypt), сжатие, заголовки безопасности (HSTS, Referrer-Policy, Permissions-Policy, `nosniff`; CSP ставит само приложение, ADR-056), basic auth и `X-Robots-Tag: noindex` на staging (кроме `/api/telegram` и `/api/health`), `X-Forwarded-For` – адрес посетителя. Домены: `puzzle-up.by` (www – редирект), `dev.puzzle-up.by`, `stats.puzzle-up.by` – Umami.
 - **Сервер**: минимум 2 vCPU, 2 ГБ RAM + 2 ГБ swap, 30 ГБ SSD; комфортно 4 ГБ. Ubuntu 24.04, UFW (22, 80, 443), вход по SSH-ключу, unattended-upgrades.
 - **Бэкапы** на этапе запуска не делаются (решение от 11.11.2026). Тома Postgres именованные, чтобы бэкап можно было добавить без миграции данных.
 - **Логи**: pino в JSON в stdout, ротация Docker (`max-size`). Поля с персональными данными вырезаются redact-списком. Sentry и другие внешние сборщики ошибок не используются.

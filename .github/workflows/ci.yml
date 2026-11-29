@@ -1,5 +1,5 @@
 # Проверки на каждый PR и push в develop и main (docs/architecture.md, раздел 9).
-# Lighthouse CI добавляется в фиче, где он впервые нужен (docs/roadmap.md).
+# Lighthouse CI добавляется в фиче, где он впервые нужен (docs/roadmap.md). Деплой – deploy.yml.
 name: CI
 
 on:
@@ -92,6 +92,47 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Образ для сервера (docker/Dockerfile) собирается и проверяется в контейнерах до слияния:
+  # сломанный Dockerfile иначе всплыл бы только при деплое staging. В develop и main образ
+  # собирает и публикует deploy.yml.
+  docker:
+    name: docker
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: puzzleup
+          POSTGRES_PASSWORD: puzzleup
+          POSTGRES_DB: puzzleup
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U puzzleup"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `.git` в контексте сборки: `lastmod` в sitemap (ADR-055).
+          fetch-depth: 0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: puzzleup:ci
+          cache-from: type=gha,scope=puzzleup
+          cache-to: type=gha,scope=puzzleup,mode=max
+      - run: docker/smoke.sh puzzleup:ci
+        env:
+          DATABASE_URL: postgres://puzzleup:puzzleup@localhost:5432/puzzleup
 
   # Pre-commit хук можно обойти (`--no-verify`), а репозиторий публичный (ADR-015).
   # Сканируется вся история: она маленькая, а секрет мог попасть в любой коммит ветки.

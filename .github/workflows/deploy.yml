@@ -1,0 +1,96 @@
+# Деплой (docs/architecture.md, раздел 9; подготовка сервера – docs/ops.md):
+# push в develop – образ `develop-<sha>` → staging, тег `v*` на main – образ `vX.Y.Z` → production.
+# Образ публикуется в GHCR, сервер получает его по SSH через docker/deploy.sh.
+name: Deploy
+
+on:
+  push:
+    branches: [develop]
+    tags: ['v*']
+
+# Деплои одного окружения идут по очереди и не отменяются: оборванный посреди миграций
+# деплой хуже лишнего.
+concurrency:
+  group: deploy-${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Секреты сервера – в окружениях GitHub; у production можно включить подтверждение
+    # человеком (docs/ops.md).
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      url: ${{ github.ref_type == 'tag' && 'https://puzzle-up.by' || 'https://dev.puzzle-up.by' }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      SITE_URL: ${{ github.ref_type == 'tag' && 'https://puzzle-up.by' || 'https://dev.puzzle-up.by' }}
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('develop-{0}', github.sha) }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `.git` в контексте сборки: `lastmod` в sitemap (ADR-055). И проверка тега ниже.
+          fetch-depth: 0
+
+      # В production попадает только то, что слито в main (git flow, docs/conventions.md).
+      - name: Check that the tag is on main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      # Имя образа в GHCR – в нижнем регистре; то же имя – в docker/compose.prod.yml.
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/puzzleup" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=puzzleup
+          cache-to: type=gha,scope=puzzleup,mode=max
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          # Ключ сервера – заранее известный: подмена хоста роняет деплой, а не принимается молча.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      # Файлы сервера – из этого коммита. Общие для окружений compose.prod.yml и Caddyfile
+      # меняются первым же деплоем, обычно staging (docs/ops.md).
+      - name: Copy server files
+        run: tar -C docker -czf - compose.prod.yml deploy.sh caddy postgres | ssh server 'tar -C /opt/puzzleup -xzf -'
+
+      - name: Deploy
+        run: ssh server "/opt/puzzleup/deploy.sh '$ENVIRONMENT' '$TAG'"
+
+      # Снаружи, через Caddy и HTTPS: deploy.sh уже дождался ответа изнутри.
+      - name: Check health
+        run: curl --silent --show-error --fail --retry 5 --retry-delay 5 --retry-all-errors "$SITE_URL/api/health"
