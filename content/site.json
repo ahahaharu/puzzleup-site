@@ -26,7 +26,10 @@
     "policyLinkLabel": "политика"
   },
   "analytics": {
-    "umami": { "scriptUrl": "[адрес script.js Umami]", "websiteId": "[id сайта в Umami]" }
+    "umami": {
+      "scriptUrl": "https://stats.puzzle-up.by/script.js",
+      "websiteId": "6fbd6eb1-cb3e-4c88-b796-52800c229a2d"
+    }
   },
   "cookieBanner": {
     "text": "Сайт использует cookie для статистики: по ним видно, какие страницы читают чаще.",
