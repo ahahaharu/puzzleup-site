@@ -21,7 +21,19 @@ case $environment in
 esac
 
 cd "$(dirname "$0")"
+
+# .env рядом с compose.prod.yml: COMPOSE_FILE, чтобы ручные `docker compose …` в этом каталоге
+# работали без -f, и теги образов окружений.
 touch .env
+set_env() {
+  if grep -q "^$1=" .env; then
+    sed -i "s/^$1=.*/$1=$2/" .env
+  else
+    echo "$1=$2" >>.env
+  fi
+}
+export COMPOSE_FILE=compose.prod.yml
+set_env COMPOSE_FILE "$COMPOSE_FILE"
 
 # Новый тег – в окружении этого запуска: compose берёт его раньше значения из .env, а в .env
 # он попадает только после успешного деплоя. Иначе упавший деплой оставил бы в .env образ,
@@ -42,11 +54,7 @@ docker compose run --rm --no-deps "$app" node migrate.js
 log "Start $app, $worker"
 docker compose up --detach --wait --wait-timeout 120 --no-deps "$app" "$worker"
 
-if grep -q "^$tag_var=" .env; then
-  sed -i "s/^$tag_var=.*/$tag_var=$tag/" .env
-else
-  echo "$tag_var=$tag" >>.env
-fi
+set_env "$tag_var" "$tag"
 
 # Общие сервисы: при первом деплое создаются, потом не перезапускаются. Caddyfile мог
 # измениться – Caddy перечитывает его без перезапуска.
