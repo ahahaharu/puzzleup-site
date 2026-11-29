@@ -12,11 +12,12 @@ export function homeTitle(badgeTitle: string): string {
 }
 
 /**
- * «Общий сайт независимых репетиторов по математике для 5–11 классов: Андрей и Максим. Занятия
- * онлайн, пробное – 30 минут, бесплатно.» Без имён при трёх и более репетиторах.
+ * «Общий сайт самозанятых репетиторов по математике для 5–11 классов: Андрей и Максим. Занятия
+ * онлайн, пробное – 30 минут, бесплатно.» Без имён при трёх и более репетиторах. Начало – подпись
+ * подвала (`footer.tagline` в site.json): сайт описывает себя одинаково везде (ADR-077).
  */
-export function homeDescription(subjectsAndGrades: string, names: string): string {
-  const who = ['Общий сайт независимых репетиторов', subjectsAndGrades].filter(Boolean).join(' ');
+export function homeDescription(tagline: string, subjectsAndGrades: string, names: string): string {
+  const who = [tagline, subjectsAndGrades].filter(Boolean).join(' ');
   return `${who}${names ? `: ${names}` : ''}. Занятия онлайн, пробное – 30 минут, бесплатно.`;
 }
 
