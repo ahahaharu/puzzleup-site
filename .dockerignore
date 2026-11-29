@@ -1,0 +1,26 @@
+# Контекст сборки docker/Dockerfile. `.git` остаётся: из истории sitemap берёт `lastmod`.
+
+# Секреты: в образ не попадают даже случайно
+.env
+.env.*
+
+# Зависимости и сборка – ставятся и собираются внутри образа
+node_modules/
+.next/
+dist/
+.content-collections/
+*.tsbuildinfo
+next-env.d.ts
+
+# Тесты, отчёты, локальные настройки
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vitest/
+.design-review/
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+*.log
