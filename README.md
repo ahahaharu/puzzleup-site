@@ -45,6 +45,8 @@ pnpm db:migrate     # применить миграции и записать с
 
 CI (`.github/workflows/ci.yml`) на каждый PR в `develop` и `main`: Prettier, ESLint, типы, юнит- и интеграционные тесты, сборка, Playwright, gitleaks по всей истории и `pnpm audit`. Без зелёных `checks` и `build-e2e` PR не сливается.
 
+Деплой (`.github/workflows/deploy.yml`): push в `develop` → staging (dev.puzzle-up.by), тег `v*` на `main` → production. Образ – `docker/Dockerfile`, сервер – `docs/ops.md`.
+
 Git-хуки: `pre-commit` – gitleaks, ESLint и Prettier по изменённым файлам; `commit-msg` – commitlint (Conventional Commits, `docs/conventions.md`); `pre-push` – typecheck и тесты.
 
 ## Документация
@@ -59,6 +61,7 @@ Git-хуки: `pre-commit` – gitleaks, ESLint и Prettier по изменён�
 - [docs/conventions.md](docs/conventions.md) – git flow, коммиты, код, тесты
 - [docs/roadmap.md](docs/roadmap.md) – план фич
 - [docs/decisions.md](docs/decisions.md) – журнал решений
+- [docs/ops.md](docs/ops.md) – сервер, деплой, откат
 
 ## Лицензия
 
