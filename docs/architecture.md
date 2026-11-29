@@ -93,7 +93,7 @@
 ├─ worker/index.ts             запускает outbox-цикл и планировщик
 ├─ tests/e2e/                 сценарии Playwright
 ├─ tests/setup/               настройки Vitest, Testcontainers – db-global.ts, db.ts
-├─ docker/                    Dockerfile, compose.dev.yml, compose.prod.yml, caddy/Caddyfile, postgres/init.sh, deploy.sh, smoke.sh
+├─ docker/                    Dockerfile, compose.dev.yml, compose.prod.yml, caddy/Caddyfile, postgres/init.sh, deploy.sh, smoke.sh, init-env.sh и check-env.sh (файлы окружения на сервере)
 ├─ .github/workflows/ci.yml, deploy.yml
 ├─ content-collections.ts     только чтение и компиляция MDX
 ├─ scripts/content-check.ts   `pnpm content:check [--strict]`
@@ -223,8 +223,8 @@ INTERNAL_API_SECRET=             # для post-deploy ревалидации
   - `/api/health` – проверка живости без базы: `200 {"status":"ok"}`, `no-store`. Упавшая база не снимает статические страницы с балансировки, её проверяет шаг миграций.
   - Подготовка VPS, файлы `env/*.env`, секреты GitHub, откат – `docs/ops.md`.
 - **Caddy** (`docker/caddy/Caddyfile`): HTTPS (Let's Encrypt), сжатие, заголовки безопасности (HSTS, Referrer-Policy, Permissions-Policy, `nosniff`; CSP ставит само приложение, ADR-056), basic auth и `X-Robots-Tag: noindex` на staging (кроме `/api/telegram` и `/api/health`), `X-Forwarded-For` – адрес посетителя. Домены: `puzzle-up.by` (www – редирект), `dev.puzzle-up.by`, `stats.puzzle-up.by` – Umami.
-- **Сервер**: минимум 2 vCPU, 2 ГБ RAM + 2 ГБ swap, 30 ГБ SSD; комфортно 4 ГБ. Ubuntu 24.04, UFW (22, 80, 443), вход по SSH-ключу, unattended-upgrades.
-- **Бэкапы** на этапе запуска не делаются (решение от 11.11.2026). Тома Postgres именованные, чтобы бэкап можно было добавить без миграции данных.
+- **Сервер**: минимум 2 vCPU, 2 ГБ RAM + 2 ГБ swap, 30 ГБ SSD; комфортно 4 ГБ. Сейчас – cloudvps.by Standart: 2 vCPU, 4 ГБ, 60 ГБ NVMe, KVM. Ubuntu 24.04, UFW (22, 80, 443), вход только по SSH-ключу, root отключён, unattended-upgrades. DNS – редактор hoster.by (`u1`/`u2.hoster.by`). Подготовка – `docs/ops.md`.
+- **Бэкапы**: своих на этапе запуска нет (решение от 11.11.2026); есть бесплатный еженедельный снимок диска от хостера, одна копия (ADR-074). Тома Postgres именованные, чтобы бэкап можно было добавить без миграции данных.
 - **Логи**: pino в JSON в stdout, ротация Docker (`max-size`). Поля с персональными данными вырезаются redact-списком. Sentry и другие внешние сборщики ошибок не используются.
 
 ## 10. Безопасность
