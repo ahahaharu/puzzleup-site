@@ -42,7 +42,15 @@ const WORDING: readonly Rule[] = [
     voice: true,
   },
   { pattern: forms('команд', NOUN), message: NOT_ORGANIZATION, voice: true },
-  { pattern: forms('центр', NOUN), message: NOT_ORGANIZATION, voice: true },
+  {
+    // Кроме названия регулятора в политике: «Национальный центр защиты персональных данных».
+    pattern: new RegExp(
+      `${START}центр(?:${NOUN.join('|')})${END}(?!\\s+защиты\\s+персональных\\s+данных)`,
+      'giu',
+    ),
+    message: NOT_ORGANIZATION,
+    voice: true,
+  },
   // Только сама «школа»: «учится в школе», «справка из школы» – обычные фразы.
   { pattern: word('школа'), message: NOT_ORGANIZATION, voice: true },
   {
