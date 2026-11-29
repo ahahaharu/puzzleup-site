@@ -64,7 +64,8 @@
 │  │  ├─ api/telegram/route.ts webhook бота
 │  │  ├─ api/health/route.ts    проверка живости для Caddy и деплоя
 │  │  ├─ sitemap.ts, robots.ts
-│  │  └─ opengraph-image.tsx
+│  │  ├─ opengraph-image.tsx
+│  │  └─ icon.svg, apple-icon.tsx  иконка вкладки (деталь логотипа) и иконка iOS 180×180 через next/og
 │  ├─ components/
 │  │  ├─ ui/                   Button, Chip, ChoiceChip, Field, Checkbox, Badge, Sheet, PuzzlePiece, PuzzleStep, Doodle, SectionHead, Logo, Icon
 │  │  └─ layout/               SiteShell (каркас страницы), SkipLink, Header, MobileMenu, Footer, BottomBar
