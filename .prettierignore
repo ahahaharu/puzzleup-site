@@ -1,0 +1,14 @@
+# Документация и макеты пишутся руками: таблицы и HTML-выгрузку холста не переформатируем.
+docs/
+*.md
+pnpm-lock.yaml
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vitest/
+next-env.d.ts
+.content-collections/
+# Миграции и снимки схемы генерирует drizzle-kit: правка формата сломала бы сверку снимков.
+src/server/db/migrations/

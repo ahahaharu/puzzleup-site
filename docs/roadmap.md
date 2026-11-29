@@ -6,7 +6,7 @@
 
 | # | Ветка | Что входит | Готово, когда |
 |---|---|---|---|
-| 0.1 | `chore/bootstrap` | Next.js 16.4 (TS strict, App Router, `cacheComponents`, `output: 'standalone'`), pnpm, Node 26 в `.nvmrc` и `engines`, ESLint 9 + Prettier, Vitest 4, Playwright, lefthook + commitlint + gitleaks, `.editorconfig`, `.env.example`, `.gitignore` (включая `.env*`, `.design-review/`, `.claude/settings.local.json`), `tsx` для скриптов, `src/lib/env.ts`, шаблон PR, Dependabot, README | `pnpm lint/typecheck/test/build` проходят на пустой странице |
+| 0.1 | `chore/bootstrap` | Next.js 16.4 (TS strict, App Router, `cacheComponents`, `output: 'standalone'`), pnpm, Node 26 в `.nvmrc` и `engines`, ESLint 10 + Prettier, Vitest 5, Playwright, lefthook + commitlint + gitleaks, `.editorconfig`, `.env.example`, `.gitignore` (включая `.env*`, `.design-review/`, `.claude/settings.local.json`), `tsx` для скриптов, `src/lib/env.ts`, шаблон PR, Dependabot, README | `pnpm lint/typecheck/test/build` проходят на пустой странице |
 | 0.2 | `ci/github-actions` | `ci.yml`: install с кэшем, lint, typecheck, test, build, e2e-заглушка | CI зелёный на PR |
 | 0.3 | `feature/design-tokens` | `globals.css` с `@theme`, шрифты через `next/font`, утилиты бумаги, контейнер и сетка, фокус-кольцо, reduced-motion | Страница-витрина `/dev/tokens` (только в dev) показывает цвета, шрифты, бумагу |
 
@@ -45,7 +45,7 @@
 | # | Ветка | Что входит |
 |---|---|---|
 | 4.1 | `feature/seo` | Metadata API и шаблоны title/description, canonical, `sitemap.ts`, `robots.ts`, JSON-LD Person, BreadcrumbList, FAQPage, OG-картинки через `next/og` |
-| 4.2 | `feature/consent-analytics` | Cookie-баннер (две равные кнопки, повторное открытие из подвала), Umami всегда, Яндекс Метрика после «Принять», CSP с nonce |
+| 4.2 | `feature/consent-analytics` | Cookie-баннер (две равные кнопки, повторное открытие из подвала), Umami всегда, Яндекс Метрика после «Принять» – на запуске выключена, баннера нет (ADR-057), CSP без nonce – страницы статические (ADR-056) |
 | 4.3 | `feature/infra` | Dockerfile, `compose.prod.yml` (prod + staging + postgres + umami + caddy), Caddyfile, `deploy.yml`, `/api/health`, инструкция подготовки VPS в `docs/ops.md` |
 | 4.4 | `ci/quality-gates` | Lighthouse CI, axe в E2E, пороги покрытия, CodeQL |
 
@@ -57,6 +57,7 @@
 
 - [ ] Реальные данные репетиторов: ФИО, УНП, вуз, год начала стажа, фото, Telegram, Viber. `content:check --strict` зелёный
 - [ ] Тексты политики и cookie-политики, проверка юристом согласия и политики
+- [ ] Адреса места жительства (места пребывания) операторов в политике – сейчас только город (п. 5 ст. 5 Закона № 99-З, ADR-076)
 - [ ] Письменное соглашение между репетиторами (совместная обработка, поручение)
 - [ ] Сверка формулировки о статусе ученика с Положением Минобразования, п. 71 Перечня № 457 для 10–11 классов
 - [ ] Боевой бот, общий чат, Таблица с доступом только у двоих

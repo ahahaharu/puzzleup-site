@@ -1,0 +1,56 @@
+# Caddy на сервере (docs/architecture.md, раздел 9): HTTPS от Let's Encrypt, сжатие, заголовки
+# безопасности, проксирование в контейнеры compose.prod.yml. CSP ставит само приложение
+# (ADR-056). Переменные {$…} – из env/caddy.env (docs/ops.md). После правки файла deploy.sh
+# перечитывает его без перезапуска.
+{
+	email {$ACME_EMAIL}
+}
+
+(security) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}
+
+# Сайт Next.js: {args[0]} – сервис из compose.prod.yml. Caddy сам выставляет X-Forwarded-For
+# адресом посетителя (присланный клиентом заголовок отбрасывает) – по нему rate limit формы.
+# Пока контейнер перезапускается при деплое, запрос ждёт до 20 с вместо ошибки 502.
+(next) {
+	reverse_proxy {args[0]}:3000 {
+		health_uri /api/health
+		health_interval 10s
+		lb_try_duration 20s
+	}
+}
+
+puzzle-up.by {
+	import security
+	import next app
+}
+
+www.puzzle-up.by {
+	redir https://puzzle-up.by{uri} permanent
+}
+
+# Staging: только для своих и не в поиске. Вебхук Telegram закрыт секретом в заголовке и
+# basic auth пройти не может, проверка живости нужна деплою снаружи.
+dev.puzzle-up.by {
+	import security
+	header X-Robots-Tag "noindex, nofollow"
+	@private not path /api/telegram /api/health
+	basic_auth @private {
+		{$STAGING_AUTH_USER} {$STAGING_AUTH_HASH}
+	}
+	import next app-staging
+}
+
+# Umami: панель и скрипт счётчика (адрес – analytics.umami.scriptUrl в content/site.json).
+stats.puzzle-up.by {
+	import security
+	reverse_proxy umami:3000
+}
