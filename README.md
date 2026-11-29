@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/ahahaharu/puzzleup-site/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ahahaharu/puzzleup-site/actions/workflows/ci.yml)
 
-Сайт независимых онлайн-репетиторов по математике для 5–11 классов в Беларуси: https://puzzle-up.by
+Сайт самозанятых онлайн-репетиторов по математике для 5–11 классов в Беларуси: https://puzzle-up.by
 
-PuzzleUp – общий сайт независимых репетиторов. Не является организацией, юридическим лицом или ИП.
+PuzzleUp – общий сайт самозанятых репетиторов. Не является организацией, юридическим лицом или ИП.
 
 ## Быстрый старт
 
