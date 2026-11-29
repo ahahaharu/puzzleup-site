@@ -49,7 +49,7 @@ function trialExample(example: Site['trialExample'], tutors: readonly Tutor[]) {
 export const metadata: Metadata = pageMetadata({
   siteName: getSite().name,
   path: '/',
-  ...homeMetadata(getSubjects(), listedTutors(getTutors())),
+  ...homeMetadata(getSite().footer.tagline, getSubjects(), listedTutors(getTutors())),
 });
 
 export default async function HomePage() {

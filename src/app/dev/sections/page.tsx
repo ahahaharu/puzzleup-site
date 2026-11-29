@@ -47,7 +47,7 @@ export default function SectionsShowcasePage() {
       ))}
       {/* Три и более репетитора – вместо карточек одна кнопка. */}
       <About
-        text="PuzzleUp – общий сайт независимых репетиторов. PuzzleUp не организация, не юрлицо и не ИП."
+        text="PuzzleUp – общий сайт самозанятых репетиторов. PuzzleUp не организация, не юрлицо и не ИП."
         tutors={[]}
       />
     </SiteShell>
