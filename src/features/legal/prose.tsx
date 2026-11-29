@@ -43,14 +43,19 @@ function Paragraph({ children }: ComponentProps<'p'>) {
   );
 }
 
+// Список – продолжение пункта над ним: от 640 px маркер стоит в колонке его текста, правее
+// висячего номера; на телефоне такой отступ оставил бы строке два-три слова.
 export const legalComponents = {
   h2: Heading,
   p: Paragraph,
   ul: (props: ComponentProps<'ul'>) => (
-    <ul className="flex list-disc flex-col gap-2 pl-6 marker:text-ink-muted" {...props} />
+    <ul className="sm:pl-19 flex list-disc flex-col gap-2 pl-6 marker:text-ink-muted" {...props} />
   ),
   ol: (props: ComponentProps<'ol'>) => (
-    <ol className="flex list-decimal flex-col gap-2 pl-6 marker:text-ink-muted" {...props} />
+    <ol
+      className="sm:pl-19 flex list-decimal flex-col gap-2 pl-6 marker:text-ink-muted"
+      {...props}
+    />
   ),
   a: ({ children, ...props }: ComponentProps<'a'>) => (
     <a className="text-ink underline underline-offset-4" {...props}>
