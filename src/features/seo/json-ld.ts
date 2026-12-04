@@ -7,12 +7,20 @@ import { tutorPhotoUrl, tutorUrl } from '@/lib/urls';
 
 import { absoluteUrl } from './urls';
 
-// Разметка schema.org – ТЗ страницы репетитора, раздел 6, и ТЗ главной, блок 8. Только `Person`,
-// `BreadcrumbList` и `FAQPage`: PuzzleUp – не организация, поэтому нет `Organization`,
+// Разметка schema.org – ТЗ страницы репетитора, раздел 6, и ТЗ главной, блок 8. Только `WebSite`,
+// `Person`, `BreadcrumbList` и `FAQPage`: PuzzleUp – не организация, поэтому нет `Organization`,
 // `EducationalOrganization` и `worksFor`; отзывы и рейтинги в разметку не выводятся
 // (типы проверяет `pnpm lint:copy`). Текст разметки собирается из тех же данных, что и страница.
 
 const CONTEXT = 'https://schema.org';
+
+export type WebSiteJsonLd = {
+  '@context': typeof CONTEXT;
+  '@type': 'WebSite';
+  name: string;
+  alternateName: string;
+  url: string;
+};
 
 export type PersonJsonLd = {
   '@context': typeof CONTEXT;
@@ -39,7 +47,18 @@ export type FaqPageJsonLd = {
   }[];
 };
 
-export type JsonLdData = PersonJsonLd | BreadcrumbListJsonLd | FaqPageJsonLd;
+export type JsonLdData = WebSiteJsonLd | PersonJsonLd | BreadcrumbListJsonLd | FaqPageJsonLd;
+
+/** Название сайта в выдаче Google – «PuzzleUp», а не домен (ADR-078). Только на главной. */
+export function webSiteJsonLd(siteName: string, siteUrl: string): WebSiteJsonLd {
+  return {
+    '@context': CONTEXT,
+    '@type': 'WebSite',
+    name: siteName,
+    alternateName: new URL(siteUrl).hostname,
+    url: absoluteUrl(siteUrl, '/'),
+  };
+}
 
 type PersonTutor = Pick<Tutor, 'name' | 'slug' | 'photo' | 'subjects'>;
 
