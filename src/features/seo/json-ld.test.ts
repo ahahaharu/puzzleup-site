@@ -8,10 +8,23 @@ import {
   plainAnswer,
   tutorBreadcrumbJsonLd,
   tutorJobTitle,
+  webSiteJsonLd,
 } from './json-ld';
 import { serializeJsonLd } from './JsonLd';
 
 const SITE_URL = 'https://example.by';
+
+describe('webSiteJsonLd', () => {
+  it('names the site and gives the domain as an alternate name', () => {
+    expect(webSiteJsonLd('PuzzleUp', SITE_URL)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'PuzzleUp',
+      alternateName: 'example.by',
+      url: 'https://example.by/',
+    });
+  });
+});
 
 describe('personJsonLd', () => {
   it('describes the tutor without an organization and without a photo', () => {
