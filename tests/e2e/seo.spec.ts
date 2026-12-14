@@ -43,7 +43,7 @@ test('sitemap lists the home page, tutors and policies', async ({ request }) => 
   expect(xml).not.toContain('/cookies');
 });
 
-test('the home page has canonical, Open Graph and FAQPage markup', async ({ page }) => {
+test('the home page has canonical, Open Graph, WebSite and FAQPage markup', async ({ page }) => {
   await page.goto('/');
 
   // Корень Next пишет без слэша – для поисковиков это тот же адрес.
@@ -58,8 +58,9 @@ test('the home page has canonical, Open Graph and FAQPage markup', async ({ page
   );
   await expectOgImage(page);
 
-  const [faq, ...rest] = await jsonLd(page);
+  const [website, faq, ...rest] = await jsonLd(page);
   expect(rest).toEqual([]);
+  expect(website).toMatchObject({ '@type': 'WebSite', name: 'PuzzleUp', url: `${SITE}/` });
   expect(faq?.['@type']).toBe('FAQPage');
   const questions = await page.locator('#faq summary').allTextContents();
   const names = FaqSchema.parse(faq).mainEntity.map((item) => item.name);

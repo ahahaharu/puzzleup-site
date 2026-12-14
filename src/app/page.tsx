@@ -30,7 +30,7 @@ import { subjectCards } from '@/features/home/subjects/cards';
 import { Subjects } from '@/features/home/subjects/Subjects';
 import { Tutors } from '@/features/home/tutors/Tutors';
 import { homeMetadata } from '@/features/seo/home-metadata';
-import { faqPageJsonLd } from '@/features/seo/json-ld';
+import { faqPageJsonLd, webSiteJsonLd } from '@/features/seo/json-ld';
 import { JsonLd } from '@/features/seo/JsonLd';
 import { pageMetadata } from '@/features/seo/metadata';
 import { countReviews, toTutorCardData } from '@/features/tutors/card-data';
@@ -72,6 +72,7 @@ export default async function HomePage() {
 
   return (
     <SiteShell home>
+      <JsonLd data={webSiteJsonLd(site.name, site.url)} />
       <Hero badge={heroBadge(subjects, tutors)} slogan={site.slogan} />
       <Tutors tutors={cards} subjects={subjects.filter((subject) => subject.status === 'active')} />
       <Situations cards={situationCards(getSituations(), tutors)} />
