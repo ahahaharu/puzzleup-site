@@ -5,7 +5,7 @@ import { howSteps } from './texts';
 describe('howSteps', () => {
   const steps = howSteps({
     responseHours: { from: '09:00', to: '22:00' },
-    platforms: ['Google Meet', 'Miro'],
+    platforms: ['Google Meet', 'Holst'],
   });
 
   it('has five steps with the trial highlighted', () => {
@@ -23,7 +23,7 @@ describe('howSteps', () => {
 
   it('takes the response hours and platforms from the data', () => {
     expect(steps[1]?.text).toContain('обычно с 9:00 до 22:00.');
-    expect(steps[2]?.text).toContain('Онлайн в Google Meet и Miro.');
+    expect(steps[2]?.text).toContain('Онлайн в Google Meet и Holst.');
 
     const other = howSteps({ responseHours: { from: '10:00', to: '21:00' }, platforms: ['Zoom'] });
     expect(other[1]?.text).toContain('обычно с 10:00 до 21:00.');

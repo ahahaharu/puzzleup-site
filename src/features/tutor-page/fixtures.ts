@@ -105,7 +105,7 @@ export const FIXTURE_SITE: Pick<Site, 'responseHours' | 'defaultPlatforms'> & {
   prices: { trial: Pick<Site['prices']['trial'], 'price'> };
 } = {
   responseHours: { from: '09:00', to: '22:00', tz: 'Europe/Minsk' },
-  defaultPlatforms: ['Google Meet', 'Miro'],
+  defaultPlatforms: ['Google Meet', 'Holst'],
   prices: { trial: { price: 0 } },
 };
 
