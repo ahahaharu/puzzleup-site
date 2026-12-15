@@ -22,7 +22,7 @@
 
 **Разметка schema.org (JSON-LD).**
 
-- `Person`: `givenName`, `jobTitle` («Репетитор по математике»), `image`, `url`. Без `worksFor` и без разметки `Organization` и `EducationalOrganization`: PuzzleUp – не организация.
+- `Person`: `givenName`, `jobTitle` («Репетитор по математике»), `description` (тот же текст, что `description` страницы), `knowsAbout` (предметы: «Математика»), `image`, `url`, `sameAs` (личный Telegram репетитора). Без `worksFor` и без разметки `Organization` и `EducationalOrganization`: PuzzleUp – не организация.
 - `BreadcrumbList` – для хлебных крошек.
 - Рейтинги и `Review` в разметку не выводятся: поисковики не показывают отзывы, которые сайт публикует о себе.
 
