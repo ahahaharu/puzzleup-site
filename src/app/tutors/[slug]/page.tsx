@@ -53,17 +53,25 @@ export default async function TutorRoute({ params }: PageProps<'/tutors/[slug]'>
 
   const site = getSite();
   const subjects = getSubjects();
+  const year = await currentYear();
   const data = tutorPageData(tutor, {
     site,
     subjects,
     tutors,
     reviews: getPublishedReviews(),
-    year: await currentYear(),
+    year,
   });
 
   return (
     <SiteShell {...tutorShell(tutor)}>
-      <JsonLd data={personJsonLd(tutor, subjects, site.url)} />
+      <JsonLd
+        data={personJsonLd(
+          tutor,
+          subjects,
+          site.url,
+          tutorMetadata(tutor, subjects, year).description,
+        )}
+      />
       <JsonLd data={tutorBreadcrumbJsonLd(tutor, site.url)} />
       <TutorPage
         data={data}

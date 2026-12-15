@@ -3,7 +3,7 @@ import type { FaqItem, Subject, Tutor } from '@/content';
 import { activeSubjects } from '@/features/tutor-page/page-data';
 import { BREADCRUMB_PARENTS, tutorSubtitle } from '@/features/tutor-page/texts';
 import { capitalize } from '@/lib/text';
-import { tutorPhotoUrl, tutorUrl } from '@/lib/urls';
+import { telegramUrl, tutorPhotoUrl, tutorUrl } from '@/lib/urls';
 
 import { absoluteUrl } from './urls';
 
@@ -27,8 +27,11 @@ export type PersonJsonLd = {
   '@type': 'Person';
   givenName: string;
   jobTitle: string;
+  description: string;
+  knowsAbout: string[];
   image?: string;
   url: string;
+  sameAs: string[];
 };
 
 export type BreadcrumbListJsonLd = {
@@ -60,7 +63,7 @@ export function webSiteJsonLd(siteName: string, siteUrl: string): WebSiteJsonLd 
   };
 }
 
-type PersonTutor = Pick<Tutor, 'name' | 'slug' | 'photo' | 'subjects'>;
+type PersonTutor = Pick<Tutor, 'name' | 'slug' | 'photo' | 'subjects' | 'telegram'>;
 
 /** «Репетитор по математике» – вторая строка H1 с заглавной буквы. */
 export function tutorJobTitle(
@@ -71,19 +74,27 @@ export function tutorJobTitle(
   return capitalize(tutorSubtitle(active.map((subject) => subject.nameDativeWithPrep)));
 }
 
+/**
+ * `description` – тот же текст, что `meta description` страницы (`tutorMetadata`). `sameAs` –
+ * личный Telegram репетитора, ссылка на который уже есть на странице (ADR-081).
+ */
 export function personJsonLd(
   tutor: PersonTutor,
   subjects: readonly Subject[],
   siteUrl: string,
+  description: string,
 ): PersonJsonLd {
   return {
     '@context': CONTEXT,
     '@type': 'Person',
     givenName: tutor.name,
     jobTitle: tutorJobTitle(tutor, subjects),
+    description,
+    knowsAbout: activeSubjects(tutor, subjects).map((subject) => capitalize(subject.name)),
     // Пока фото нет, на странице инициалы – картинки в разметке тоже нет.
     ...(tutor.photo ? { image: absoluteUrl(siteUrl, tutorPhotoUrl(tutor.photo)) } : {}),
     url: absoluteUrl(siteUrl, tutorUrl(tutor.slug)),
+    sameAs: [telegramUrl(tutor.telegram)],
   };
 }
 
