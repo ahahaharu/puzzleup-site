@@ -420,6 +420,16 @@ describe('validateContent', () => {
     ).toEqual([]);
   });
 
+  it('accepts an optional, non-empty policy description', () => {
+    const withDescription = (description: string): SourceFile => {
+      const doc = legal('privacy');
+      return { ...doc, data: { ...Object(doc.data), description } };
+    };
+    expect(messages(raw({ legal: [withDescription('Какие данные собирает форма.')] }))).toEqual([]);
+    const [message] = messages(raw({ legal: [withDescription('  ')] }));
+    expect(message).toMatch(/^content\/legal\/privacy\.mdx › description:/);
+  });
+
   it('requires plain, distinct policy headings for the table of contents', () => {
     const privacy: SourceFile = {
       file: 'content/legal/privacy.mdx',
