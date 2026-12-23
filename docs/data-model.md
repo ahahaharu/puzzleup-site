@@ -34,7 +34,7 @@ Frontmatter + тело «О себе» (600–1200 символов, 2–4 аб�
 | `telegram` | string | да | ник без @ или ссылка `https://t.me/…` |
 | `viber` | string | да | номер для `viber://chat?number=`; на странице текстом не показывается |
 | `terms` | string | нет | условия оплаты и переноса; нет – строки в «Как начать» нет (ADR-067) |
-| `platforms` | string[] | нет | если не «Google Meet, Miro» |
+| `platforms` | string[] | нет | если не «Google Meet, Holst» |
 | `seoDescription` | string | нет | иначе собирается шаблоном |
 
 \* Обязательны, пока репетитор на НПД.
@@ -94,7 +94,7 @@ Frontmatter + тело «О себе» (600–1200 символов, 2–4 аб�
 | `about` | текст блока «О сайте» как есть (решение владельца, ADR-035) |
 | `footer.tagline`, `footer.requisites`, `footer.copyright` | подвал; реквизиты – шаблон с `{tutorsRequisites}` и `{siteOperatorFullName}`, копирайт – с `{tutorsFullNames}` |
 | `responseHours` | `{ from: '09:00', to: '22:00', tz: 'Europe/Minsk' }`, `from` раньше `to` |
-| `defaultPlatforms` | `['Google Meet', 'Miro']` для репетитора без `platforms` |
+| `defaultPlatforms` | `['Google Meet', 'Holst']` для репетитора без `platforms` |
 | `prices` | заголовки и подписи карточек «Пробное занятие» и «Занятие», строка об оплате, сноска об оферте |
 | `consent` | `version` (дата редакции, `YYYY-MM-DD`), `label`, `policyLinkLabel`, `details` – необязательный шаблон с `{operators}`, без него под подписью ничего нет (ADR-068) |
 | `analytics` | необязательные счётчики: `umami { scriptUrl, websiteId }` (адрес `https://`, UUID сайта в Umami) и `metrika { counterId }`; до релиза – заглушки `[…]`. Работают только на боевом адресе `url`; cookie-баннер есть, когда есть поле `metrika`, в том числе с заглушкой (ADR-056). На запуске `metrika` нет (ADR-057) |

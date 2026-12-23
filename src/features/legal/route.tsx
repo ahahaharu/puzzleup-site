@@ -23,6 +23,7 @@ export function legalMetadata(slug: LegalSlug): Metadata {
     siteName: getSite().name,
     path: `/${slug}`,
     title: `${doc.title} | PuzzleUp`,
+    ...(doc.description ? { description: doc.description } : {}),
     // Своей картинки у политик нет – превью в мессенджере с картинкой главной.
     image: { url: HOME_OG_PATH, alt: homeOgAlt(getSubjects(), listedTutors(getTutors())) },
   });

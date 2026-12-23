@@ -137,7 +137,7 @@ describe('aboutData', () => {
   it('labels the goals and lists the default platforms', () => {
     expect(aboutData(FIXTURE_IGOR, FIXTURE_SITE)).toEqual({
       goals: ['Подтянуть оценки', 'Экзамен после 9\u00a0класса', 'ЦТ и ЦЭ'],
-      platforms: 'Занятия – Google Meet и Miro',
+      platforms: 'Занятия – Google Meet и Holst',
     });
   });
 
@@ -168,7 +168,7 @@ describe('howToStartData', () => {
     expect(data.steps.map((step) => step.text)).toEqual([
       'Оставьте заявку или напишите Игорю в мессенджер – он ответит с 9:00 до 22:00.',
       '30 минут онлайн, бесплатно. Игорь познакомится с ребёнком и найдёт пробелы. Итог пришлёт сообщением.',
-      '40 BYN за 60 минут, в Google Meet и Miro. Оплата – переводом напрямую репетитору.',
+      '40 BYN за 60 минут, в Google Meet и Holst. Оплата – переводом напрямую репетитору.',
     ]);
     expect(data.terms).toBeUndefined();
   });

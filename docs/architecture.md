@@ -63,7 +63,7 @@
 │  │  ├─ not-found.tsx
 │  │  ├─ api/telegram/route.ts webhook бота
 │  │  ├─ api/health/route.ts    проверка живости для Caddy и деплоя
-│  │  ├─ sitemap.ts, robots.ts
+│  │  ├─ sitemap.ts, robots.txt/route.ts (Clean-param, ADR-082)
 │  │  ├─ opengraph-image.tsx
 │  │  └─ icon.svg, apple-icon.tsx  иконка вкладки (деталь логотипа) и иконка iOS 180×180 через next/og
 │  ├─ components/

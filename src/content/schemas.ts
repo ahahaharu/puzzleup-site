@@ -255,6 +255,8 @@ export type Site = z.infer<typeof siteSchema>;
 
 export const legalSchema = z.strictObject({
   title: text,
+  /** `meta description` и `og:description` страницы. */
+  description: text.optional(),
   /** Дата редакции: «Действует с …». */
   effectiveDate: orPlaceholder(isoDate),
   content: z.string(),

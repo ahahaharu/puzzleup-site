@@ -27,10 +27,13 @@ async function expectOgImage(page: Page) {
   expect(response.headers()['content-type']).toBe('image/png');
 }
 
-test('robots.txt allows the site and points to the sitemap', async ({ request }) => {
-  const text = await (await request.get('/robots.txt')).text();
+test('robots.txt allows the site, cleans params and points to the sitemap', async ({ request }) => {
+  const response = await request.get('/robots.txt');
+  expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+  const text = await response.text();
   expect(text).toContain('Allow: /');
   expect(text).toContain('Disallow: /api/');
+  expect(text).toContain('Clean-param: entry&subject&goal&grade');
   expect(text).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });
 
@@ -86,7 +89,10 @@ test('a tutor page has canonical, Person and BreadcrumbList markup', async ({ pa
   expect(data[0]).toMatchObject({
     givenName: 'Андрей',
     jobTitle: 'Репетитор по математике',
+    description: await page.locator('meta[name="description"]').getAttribute('content'),
+    knowsAbout: ['Математика'],
     url: `${SITE}/tutors/andrei`,
+    sameAs: [expect.stringMatching(/^https:\/\/t\.me\//)],
   });
   expect(JSON.stringify(data)).not.toMatch(/Organization|worksFor|Review|Rating/);
 });
@@ -95,5 +101,9 @@ test('a policy page borrows the home page image', async ({ page }) => {
   await page.goto('/privacy');
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}/privacy`);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^Какие данные собирает форма заявки/,
+  );
   await expectOgImage(page);
 });
