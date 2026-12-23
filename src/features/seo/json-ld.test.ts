@@ -27,19 +27,31 @@ describe('webSiteJsonLd', () => {
 });
 
 describe('personJsonLd', () => {
+  const DESCRIPTION = 'Анна – репетитор по математике.';
+
   it('describes the tutor without an organization and without a photo', () => {
-    expect(personJsonLd(FIXTURE_ANNA, FIXTURE_SUBJECTS, SITE_URL)).toEqual({
+    expect(personJsonLd(FIXTURE_ANNA, FIXTURE_SUBJECTS, SITE_URL, DESCRIPTION)).toEqual({
       '@context': 'https://schema.org',
       '@type': 'Person',
       givenName: 'Анна',
       jobTitle: 'Репетитор по математике',
+      description: DESCRIPTION,
+      knowsAbout: ['Математика'],
       url: 'https://example.by/tutors/anna',
+      sameAs: ['https://t.me/anna_example'],
     });
+  });
+
+  it('lists every active subject the tutor knows about', () => {
+    expect(personJsonLd(FIXTURE_IGOR, FIXTURE_SUBJECTS, SITE_URL, DESCRIPTION).knowsAbout).toEqual([
+      'Математика',
+      'Физика',
+    ]);
   });
 
   it('adds the photo as an absolute url', () => {
     const tutor = { ...FIXTURE_ANNA, photo: 'anna.jpg' };
-    expect(personJsonLd(tutor, FIXTURE_SUBJECTS, SITE_URL).image).toBe(
+    expect(personJsonLd(tutor, FIXTURE_SUBJECTS, SITE_URL, DESCRIPTION).image).toBe(
       'https://example.by/tutors/anna.jpg',
     );
   });
@@ -99,7 +111,10 @@ describe('serializeJsonLd', () => {
       '@type': 'Person',
       givenName: '</script><script>',
       jobTitle: 'Репетитор',
+      description: 'Описание',
+      knowsAbout: [],
       url: 'https://example.by/tutors/x',
+      sameAs: [],
     });
     expect(json).not.toContain('<');
     expect(JSON.parse(json).givenName).toBe('</script><script>');

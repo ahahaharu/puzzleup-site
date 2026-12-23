@@ -7,7 +7,7 @@ import { EXAMPLE_TITLE, howSteps } from './texts';
 
 const STEPS = howSteps({
   responseHours: { from: '09:00', to: '22:00' },
-  platforms: ['Google Meet', 'Miro'],
+  platforms: ['Google Meet', 'Holst'],
 });
 
 const EXAMPLE = {
