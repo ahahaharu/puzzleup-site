@@ -34,8 +34,8 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
-    "@conform-to/react": "1.21.3",
-    "@conform-to/zod": "1.21.3",
+    "@conform-to/react": "1.21.5",
+    "@conform-to/zod": "1.21.5",
     "@content-collections/mdx": "0.2.2",
     "drizzle-orm": "0.45.4",
     "grammy": "1.48.0",

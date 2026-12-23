@@ -23,6 +23,9 @@ updates:
       next-react:
         patterns:
           ['next', 'eslint-config-next', 'react', 'react-dom', '@types/react', '@types/react-dom']
+      # Пакеты Conform работают только в одной версии: порознь не сходятся типы полей формы.
+      conform:
+        patterns: ['@conform-to/*']
       lint-format:
         patterns: ['eslint', 'eslint-*', 'typescript-eslint', 'prettier', 'prettier-*', '@ianvs/*']
       testing:
