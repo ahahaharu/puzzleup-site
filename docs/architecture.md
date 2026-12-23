@@ -26,7 +26,7 @@
 | Слой | Выбор | Примечание |
 |---|---|---|
 | Среда | Node.js 26 LTS, pnpm | Temporal API для времени по Минску |
-| Фреймворк | Next.js 16.4, React 19.3, TypeScript 6.0 strict | App Router, Cache Components, `output: 'standalone'` |
+| Фреймворк | Next.js 16.5, React 19.3, TypeScript 6.0 strict | App Router, Cache Components, `output: 'standalone'` |
 | Стили | Tailwind CSS 4.3 | Токены в `@theme` (`src/styles/globals.css`), без JS-конфига |
 | Шрифты | `next/font/google` | Unbounded 500/700, Golos Text 400/500/600, Spectral Italic 400/500; latin + cyrillic; preload только Unbounded 700 и Golos 400 |
 | Контент | Content Collections + `@content-collections/mdx` | MDX компилирует Content Collections, проверку схем и связей делает `src/content` – сборка падает на ошибке контента (ADR-033) |

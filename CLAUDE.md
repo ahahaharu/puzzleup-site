@@ -45,7 +45,7 @@
 
 ## Стек (кратко)
 
-Node.js 26 LTS · pnpm · TypeScript 6 strict · Next.js 16.4 (App Router, React 19.3, Cache Components, `output: 'standalone'`) · Tailwind CSS 4.3 · Content Collections + MDX · Zod 4 · Conform · PostgreSQL 18 + Drizzle ORM · grammY · Google Sheets API · Vitest 5 · Testcontainers · Playwright · Docker Compose + Caddy на одном VPS.
+Node.js 26 LTS · pnpm · TypeScript 6 strict · Next.js 16.5 (App Router, React 19.3, Cache Components, `output: 'standalone'`) · Tailwind CSS 4.3 · Content Collections + MDX · Zod 4 · Conform · PostgreSQL 18 + Drizzle ORM · grammY · Google Sheets API · Vitest 5 · Testcontainers · Playwright · Docker Compose + Caddy на одном VPS.
 
 Подробно – `docs/architecture.md`.
 
