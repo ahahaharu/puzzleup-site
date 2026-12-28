@@ -50,7 +50,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@commitlint/types": "21.3.0",
-    "@content-collections/core": "0.15.5",
+    "@content-collections/core": "0.15.6",
     "@content-collections/next": "0.2.12",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
     "@playwright/test": "1.66.1",
