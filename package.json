@@ -51,7 +51,7 @@
     "@commitlint/config-conventional": "21.3.0",
     "@commitlint/types": "21.3.0",
     "@content-collections/core": "0.15.5",
-    "@content-collections/next": "0.2.12",
+    "@content-collections/next": "0.2.13",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
